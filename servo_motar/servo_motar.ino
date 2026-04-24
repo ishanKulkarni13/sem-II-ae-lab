@@ -1,40 +1,66 @@
-
-// C++ code
-//
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
 #include <Servo.h>
 
-int Ultrasensor = 0;
+LiquidCrystal_I2C lcd(0x27, 16, 2);
+Servo gateServo;
 
-long readUltrasonicDistance(int triggerPin, int echoPin)
+int trigPin = 3;
+int echoPin = 2;
+
+long duration;
+int distance;
+
+void setup() 
 {
-  pinMode(triggerPin, OUTPUT);  // Clear the trigger
-  digitalWrite(triggerPin, LOW);
-  delayMicroseconds(2);
-  // Sets the trigger pin to HIGH state for 10 microseconds
-  digitalWrite(triggerPin, HIGH);
-  delayMicroseconds(10);
-  digitalWrite(triggerPin, LOW);
-  pinMode(echoPin, INPUT);
-  // Reads the echo pin, and returns the sound wave travel time in microseconds
-  return pulseIn(echoPin, HIGH);
-}
+  lcd.init();
+  lcd.backlight();
 
-Servo servo_13;
-
-void setup()
-{
   Serial.begin(9600);
-  servo_13.attach(13, 500, 2500);
+
+  pinMode(trigPin, OUTPUT);
+  pinMode(echoPin, INPUT);
+
+  gateServo.attach(13);
+
+  lcd.setCursor(0, 0);
+  lcd.print("Smart Gate");
+  lcd.setCursor(0, 1);
+  lcd.print("Ready...");
+  delay(2000);
+  lcd.clear();
 }
 
-void loop()
+void loop() 
 {
-  Ultrasensor = 0.01723 * readUltrasonicDistance(3, 2);
-  Serial.println(Ultrasensor);
-  if (Ultrasensor <= 20) {
-    servo_13.write(100);
+  // Ultrasonic trigger
+  digitalWrite(trigPin, LOW);
+  delayMicroseconds(2);
+  digitalWrite(trigPin, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(trigPin, LOW);
+
+  duration = pulseIn(echoPin, HIGH);
+  distance = duration * 0.01723;
+
+  Serial.println(distance);
+
+  // Line 1: Distance
+  lcd.setCursor(0, 0);
+  lcd.print("Dist: ");
+  lcd.print(distance);
+  lcd.print(" cm   "); // clears old values
+
+  // Line 2: Gate status
+  lcd.setCursor(0, 1);
+
+  if (distance <= 20) {
+    gateServo.write(100);
+    lcd.print("Gate OPEN  ");
   } else {
-    servo_13.write(180);
+    gateServo.write(180);
+    lcd.print("Gate CLOSED");
   }
-  delay(20); // Delay a little bit to improve simulation performance
+
+  delay(200);
 }
