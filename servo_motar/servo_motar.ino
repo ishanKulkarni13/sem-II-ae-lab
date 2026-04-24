@@ -1,36 +1,40 @@
 
+// C++ code
+//
+#include <Servo.h>
 
-#include<Servo.h>
-int ServoPin = 9;
-Servo myServo;
-const int buttonPin = 2;
-int val;
-int buttonState = 0;
-int led1 = 3;
-int led2 = 4;
+int Ultrasensor = 0;
+
+long readUltrasonicDistance(int triggerPin, int echoPin)
+{
+  pinMode(triggerPin, OUTPUT);  // Clear the trigger
+  digitalWrite(triggerPin, LOW);
+  delayMicroseconds(2);
+  // Sets the trigger pin to HIGH state for 10 microseconds
+  digitalWrite(triggerPin, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(triggerPin, LOW);
+  pinMode(echoPin, INPUT);
+  // Reads the echo pin, and returns the sound wave travel time in microseconds
+  return pulseIn(echoPin, HIGH);
+}
+
+Servo servo_13;
 
 void setup()
 {
-  myServo.attach(ServoPin);
-  pinMode(buttonPin, INPUT);
-  pinMode(led1, OUTPUT); //setup LED1 as an output
-  pinMode(led2, OUTPUT); //setup LED2 as an output
+  Serial.begin(9600);
+  servo_13.attach(13, 500, 2500);
 }
 
 void loop()
 {
-   buttonState = digitalRead(buttonPin);
-   if (buttonState == HIGH) {
-      val = 180;
-     digitalWrite(led1,HIGH);
-    digitalWrite(led2,LOW);
-   }
-   else {
-    val = 0;
-    digitalWrite(led2,HIGH);
-    digitalWrite(led1,LOW);
-   }
-
-   myServo.write(val);
-   delay(15);
+  Ultrasensor = 0.01723 * readUltrasonicDistance(3, 2);
+  Serial.println(Ultrasensor);
+  if (Ultrasensor <= 20) {
+    servo_13.write(100);
+  } else {
+    servo_13.write(180);
+  }
+  delay(20); // Delay a little bit to improve simulation performance
 }
